@@ -11,6 +11,7 @@ src/
     tokens/semantic/      # Roles light/dark y elevación
     GlobalStyles.ts      # Documento, foco y movimiento
   components/Button/     # Contratos, comportamiento, estilos y tests del primer componente
+  components/InputField/ # Campo nativo, contratos, estilos y pruebas
   theme/
     types/               # Contratos explícitos y readonly
     defaults/            # Definición neutral completa
@@ -147,6 +148,24 @@ Foundations no cambia sus contratos, valores ni resolución de themes. Sólo se 
 
 Las pruebas unitarias comprueban contenido, atributos, teclado, eventos, formularios, loading, iconos, referencias, ausencia de props internas y aplicación/cambio de tokens en light y dark. No afirman verificar layout o contraste mediante jsdom. Storybook contiene Autodocs y los diez escenarios solicitados; Form Actions y Accessibility tienen funciones play de interacción. El navegador real valida las condiciones visuales y las preferencias de apariencia/movimiento cuando las herramientas del entorno están disponibles. Las limitaciones de SSR y almacenamiento de Foundations siguen vigentes.
 
+## Campos de formulario: InputField
+
+InputField sigue la estructura de Button: contratos, composición, estilos, pruebas y exportaciones separados; documentación sólo en `.storybook/InputField.stories.tsx`. No se modificaron Button ni los contratos/valores de Foundations. No se añadieron dependencias o component tokens: los roles de superficies, texto, bordes, foco, error y disabled, junto con las escalas existentes, cubren esta implementación.
+
+InputFieldProps extiende Omit<ComponentPropsWithRef<'input'>, 'size' | 'type'>. Size es visual y type está limitado a text/email/password/number/tel/url/search. La ref y todos los atributos nativos, incluyendo className/style, llegan al input. FullWidth controla el campo completo, no únicamente el control. No hay API polimórfica. El componente no copia value ni interpreta onChange: propaga value/defaultValue y eventos tal como los proporciona el consumidor, incluida composición IME. Así permite registro externo por name/ref/onChange/onBlur sin una integración específica ni dependencia de React Hook Form.
+
+Se utiliza useId incondicionalmente para un id de input predeterminado y un id de soporte independiente del id explícito. Label usa htmlFor. Sólo se renderizan etiqueta, iconos y texto cuando existen. Required conserva el atributo HTML y añade un asterisco aria-hidden. El texto de soporte usa un único identificador estable al cambiar entre ayuda y error. Aria-describedby mantiene primero las referencias externas y después la interna, sin duplicados ni referencias internas ausentes. No se generan mensajes de validación ni se interpreta la validez nativa durante el renderizado.
+
+Error se activa por error=true, errorMessage no vacío o aria-invalid true/grammar/spelling. Un token externo grammar/spelling se conserva. Si el consumidor marca error pero pasa aria-invalid=false, se resuelve a true para no contradecir el mensaje/aspecto inválido. Sin error, false explícito se conserva y undefined se omite. ErrorMessage sustituye helperText; error sin mensaje conserva la ayuda. Un símbolo decorativo añade una señal no basada sólo en color. Si la aplicación comunica un error externamente, puede usar error y aria-describedby sin mensaje interno.
+
+Precedencia visual: disabled domina fondo/texto/borde del control, pero no borra el estado ARIA o el mensaje. Error domina el borde de readOnly; readOnly usa fondo muted y borde discontinuo y conserva foco, selección y pertenencia a FormData. Focus-within coloca un contorno independiente del borde, incluso con error/readOnly; el grosor del borde no cambia. El outline del input se sustituye por el del contenedor, con contraste/tokens equivalentes a Button y sin depender de GlobalStyles. Hover sólo afecta controles habilitados y dispositivos con hover. Reduced-motion desactiva la transición con el token instant.
+
+Outline usa surface y filled usa surfaceMuted; ambos conservan un borde perceptible. Texto y placeholder usan textPrimary y textMuted respectivamente; placeholder tiene opacity=1. El control usa la misma fontSize/roles.label, padding vertical y mínimo max(sizing.control[size], sizing.touchTarget) de Button, manteniendo alineación por tamaño sin altura fija. Los iconos usan sizing.icon y espacios del theme; son inertes, aria-hidden y no se clonan. Min-inline-size:0, input flexible y soporte con overflow-wrap permiten layouts estrechos. FullWidth=false utiliza fit-content para conservar ancho intrínseco también dentro de Grid, sin introducir un ancho fijo. Los contenidos de un input siguen siendo de una sola línea, con selección/desplazamiento nativos; no se convierten en textarea.
+
+Validación y anuncios pertenecen a la aplicación. Los mensajes no son regiones live automáticas para evitar anunciar cada edición o duplicar una descripción. Tras validar, el host puede enfocar el primer campo, mostrar un resumen o usar una región live según su flujo. El formulario ficticio de Storybook ejemplifica esto con restricciones HTML leídas al enviar, errores explícitos y un resumen de estado, sin servicios ni autenticación.
+
+No se extrae aún FormField, Label ni una primitiva pública: con un único campo no hay evidencia suficiente para fijar una abstracción compartida. PasswordField/Textarea/Select podrán reutilizar en el futuro decisiones de asociación, mensajes, tamaños y precedencia; primero se deberá confirmar qué responsabilidades son realmente comunes. Las pruebas incluyen comportamiento nativo, valores, FormData, registro externo, ARIA, tokens, SSR e hidratación; las comprobaciones de layout/contraste corresponden al navegador.
+
 ## Resultado de validación de Foundations
 
 Ejecutado el 19 de diciembre de 2026 en Windows, Node 22.18.0, React/React DOM 19.3.1, styled-components 6.7.0, TypeScript 6.0.3, Vite 8.4.4, Storybook 11.0.7 y Vitest 5.1.2. No se cambiaron estas versiones mayores.
@@ -183,3 +202,21 @@ Validado el 19 de diciembre de 2026 con las mismas versiones de Foundations, sin
 En Chrome headless se ejecutaron las diez stories con los tres themes en light y dark: 60 combinaciones sin errores JavaScript ni infracciones automáticas de axe WCAG A/AA dentro de las muestras. Las funciones play de Form Actions y Accessibility se completaron. También se comprobaron feedback hover/active de las cinco variantes en ambos modos, foco visible con Tab, indicador sin animación con movimiento reducido, dimensiones estables al activar loading sin modificar texto/iconos, cambio dinámico de system y carga de Autodocs. Las diez stories se revisaron a 320 y 375 px sin desbordamiento horizontal del documento. Se inspeccionó visualmente una captura de Variants en light. Se reutilizaron las herramientas de navegador instaladas, sin agregarlas al manifiesto ni a la distribución.
 
 Estas comprobaciones no sustituyen una revisión completa con lectores de pantalla ni certifican contraste de themes personalizados o superficies arbitrarias. Un loadingText diferente puede modificar dimensiones. No hay otras limitaciones del entorno pendientes para las validaciones solicitadas. No se realizaron commits, pushes ni publicaciones.
+
+## Resultado de validación de InputField
+
+Validado el 19 de diciembre de 2026 con las versiones existentes. No se modificaron Button ni Foundations y no se incorporaron paquetes.
+
+| Verificación                 | Resultado                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript, ESLint y formato | Correctos                                                                                                                       |
+| Vitest                       | 117 pruebas en 9 archivos: 76 existentes y 41 nuevas                                                                            |
+| Build de librería            | ESM, declaraciones públicas de InputField y source map correctos                                                                |
+| Build de Storybook           | 17 stories y Autodocs; continúa el aviso previo de chunks grandes                                                               |
+| Paquete                      | 25 archivos, sin stories/tests/demos ni declaraciones privadas de estilos                                                       |
+| Consumidor externo           | Instalación offline, tipos sin skipLibCheck, SSR con etiquetas y errores, imports ESM, peers compartidos y build Vite correctos |
+| SSR e hidratación            | Identificadores de input/soporte asociados y estables, sin APIs de navegador en servidor ni errores recuperables de hidratación |
+
+Chrome headless comprobó las 17 stories con tres themes en light/dark (102 combinaciones), sin errores JavaScript ni infracciones automáticas de axe A/AA. Se volvieron a comprobar las seis combinaciones de Full Width después de verificar su ancho intrínseco en Grid. Se ejecutaron las funciones play de Controlled, Uncontrolled, Form Example y Accessibility. Se comprobaron foco, error con foco, readOnly con selección y foco, movimiento reducido, cambios del sistema y carga de Autodocs. Las 17 stories no desbordan horizontalmente a 320/375 px. Con Fedesan y Editorial los controles y Button midieron respectivamente 44/44/56 px en sm/md/lg; enfocar no cambió sus dimensiones. Se inspeccionaron capturas de alineación en light y contenido largo en dark móvil. Se reutilizaron herramientas de navegador del entorno, sin incorporarlas a las dependencias del proyecto.
+
+No se realizó una auditoría completa con lectores de pantalla ni se certifica cualquier theme o tamaño de contenedor arbitrario. La aplicación conserva la responsabilidad de validación, anuncios dinámicos y procesamiento del formulario. No se implementaron controles de contraseña/limpieza, FormField o Label públicos ni otros componentes fuera de alcance. No se realizaron commits, pushes ni publicaciones.

@@ -4,7 +4,7 @@
 
 - Librería React agnóstica del dominio. No introducir lógica de negocio, APIs, autenticación, router, Redux, RTK Query ni dependencias de aplicaciones consumidoras.
 - Mantener separación de responsabilidades, composición, contratos explícitos, tipado estricto y API pública pequeña. Evitar abstracciones anticipadas y directorios vacíos.
-- El estado actual incluye Foundations y Button. Implementar componentes adicionales sólo cuando la tarea los autorice expresamente.
+- El estado actual incluye Foundations, Button e InputField. Implementar componentes adicionales sólo cuando la tarea los autorice expresamente.
 - Conservar los cambios del usuario. No hacer commits, pushes, publicaciones ni despliegues sin autorización explícita.
 
 ## Código y dependencias
@@ -45,6 +45,15 @@
 - Documentar interacción, disabled, loading, foco, movimiento reducido, nombre accesible e iconos decorativos. No duplicar árboles de children para reservar dimensiones ni modificar arbitrariamente iconos del consumidor.
 - Button mantiene button nativo, type="button" por defecto, sin as/asChild. Estas restricciones específicas no se trasladan automáticamente a componentes con otras responsabilidades.
 - Verificar visualmente light/dark, themes alternativos, interacción, texto largo y pantallas pequeñas en navegador cuando esté disponible. No afirmar que jsdom valida contraste o layout real.
+
+## Convenciones de campos de formulario
+
+- InputField es la referencia inicial para etiquetas, soporte y estados. Mantener inputs nativos, refs al elemento editable y atributos/eventos compatibles con registro externo; no añadir dependencias de gestores de formularios para integrar un contrato nativo.
+- Propagar value/defaultValue sin una copia interna ni transformaciones implícitas. Conservar onChange de React, composición IME, restricciones HTML y comportamiento del navegador.
+- Asociar label mediante htmlFor/id; generar IDs estables con useId, también para soporte. Combinar aria-describedby externo con las referencias internas existentes y sin duplicados. Placeholder no sustituye la etiqueta.
+- La aplicación decide cuándo validar y mostrar errores. No generar validaciones de negocio ni regiones live por defecto. Documentar precedencia de mensajes/estados y resolver aria-invalid sin contradecir la apariencia.
+- ReadOnly conserva foco, selección y FormData; disabled impide la interacción normal. Mantener el foco perceptible con error/readOnly y tamaños alineables con Button.
+- No extraer todavía FormField o Label públicos; confirmar responsabilidades compartidas con más campos antes de fijar una abstracción. Los adornos interactivos requieren un contrato específico, no iconos decorativos convertidos en botones.
 
 ## Pruebas y cierre
 

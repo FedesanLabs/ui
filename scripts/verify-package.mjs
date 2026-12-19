@@ -38,6 +38,9 @@ try {
   assert(paths.includes('dist/theme/styled.d.ts'));
   assert(paths.includes('dist/components/Button/Button.d.ts'));
   assert(paths.includes('dist/components/Button/Button.types.d.ts'));
+  assert(paths.includes('dist/components/InputField/InputField.d.ts'));
+  assert(paths.includes('dist/components/InputField/InputField.types.d.ts'));
+  assert(!paths.some((path) => path.endsWith('InputField.styles.d.ts')));
   assert(!paths.some((path) => path.endsWith('Button.styles.d.ts')));
   assert(
     paths.every(
@@ -106,8 +109,8 @@ try {
   write(
     'consumer.tsx',
     `
-import { UIProvider, Button, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
-import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, ButtonProps, ButtonSize, ButtonVariant } from '@fedesanlabs/ui';
+import { UIProvider, Button, InputField, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
+import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, ButtonProps, ButtonSize, ButtonVariant, InputFieldProps, InputFieldSize, InputFieldVariant, InputFieldType } from '@fedesanlabs/ui';
 import { createRef } from 'react';
 import { styled, useTheme } from 'styled-components';
 const overrides: ThemeOverrides = { radius: { md: '12px' }, light: { colors: { primary: '#123456' } } };
@@ -125,12 +128,22 @@ const buttonProps: ButtonProps = { variant, size, ref: createRef<HTMLButtonEleme
 const invalidButton = <Button as="a" href="/" />;
 // @ts-expect-error Unknown variant.
 const invalidVariant = <Button variant="unknown" />;
+const fieldSize: InputFieldSize = 'md';
+const fieldVariant: InputFieldVariant = 'filled';
+const fieldType: InputFieldType = 'email';
+const fieldProps: InputFieldProps = { size: fieldSize, variant: fieldVariant, type: fieldType, ref: createRef<HTMLInputElement>(), label: 'Email', name: 'email', autoComplete: 'email', errorMessage: undefined };
+// @ts-expect-error Native HTML numeric size is not the visual sizing API.
+const invalidFieldSize = <InputField size={20} />;
+// @ts-expect-error Specialized input types have a separate API.
+const invalidFieldType = <InputField type="checkbox" />;
+// @ts-expect-error The public component is not polymorphic.
+const invalidFieldElement = <InputField as="textarea" />;
 function Example() {
   const appearance: ColorModeContextValue = useColorMode();
   const selected: ColorMode = appearance.mode;
   const resolved: ResolvedColorMode = appearance.resolvedMode;
   const active: Theme = useTheme();
-  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Button {...buttonProps} /></>;
+  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Button {...buttonProps} /><InputField {...fieldProps} /></>;
 }
 const props: UIProviderProps = { theme, defaultMode: 'system', children: <Example /> };
 export const app = <UIProvider {...props} />;
@@ -145,7 +158,7 @@ import { createRequire } from 'node:module';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { useTheme } from 'styled-components';
-import { UIProvider, Button, createTheme, useColorMode } from '@fedesanlabs/ui';
+import { UIProvider, Button, InputField, createTheme, useColorMode } from '@fedesanlabs/ui';
 const theme = createTheme({ radius: { md: '12px' }, dark: { colors: { primary: '#abcdef' } } });
 function Probe() { const mode = useColorMode(); const active = useTheme(); return createElement('span', null, mode.mode + '/' + mode.resolvedMode + '/' + active.colors.primary + '/' + active.radius.md); }
 const html = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Probe)));
@@ -156,6 +169,14 @@ assert.match(buttonHtml, /type="button"/);
 assert.match(buttonHtml, /aria-busy="true"/);
 assert.match(buttonHtml, /disabled/);
 assert.match(buttonHtml, /Save/);
+const inputHtml = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(InputField, { label: 'Email', type: 'email', name: 'email', errorMessage: 'Invalid email', required: true })));
+assert.match(inputHtml, /<input/);
+assert.match(inputHtml, /type="email"/);
+assert.match(inputHtml, /aria-invalid="true"/);
+assert.match(inputHtml, /aria-describedby=/);
+assert.match(inputHtml, /Invalid email/);
+const labelId = inputHtml.match(/<label[^>]*for="([^"]+)"/)[1];
+assert(inputHtml.includes('id="' + labelId + '"'));
 const consumerRequire = createRequire(import.meta.url);
 const libraryRequire = createRequire(import.meta.resolve('@fedesanlabs/ui'));
 for (const name of ['react', 'react-dom', 'styled-components']) assert.equal(libraryRequire.resolve(name), consumerRequire.resolve(name));

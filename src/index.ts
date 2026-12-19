@@ -2,6 +2,13 @@ import './theme/styled';
 
 export { Button } from './components';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components';
+export { InputField } from './components';
+export type {
+  InputFieldProps,
+  InputFieldSize,
+  InputFieldVariant,
+  InputFieldType,
+} from './components';
 
 export { UIProvider } from './providers/UIProvider';
 export type { UIProviderProps } from './providers/UIProvider';

@@ -2,7 +2,7 @@
 
 Librería React de Fedesan Labs: componentes y comportamientos compartidos, con identidad visual configurable por aplicación. Paquete ESM `@fedesanlabs/ui`, independiente del dominio, backend, router y autenticación.
 
-**Estado: Foundations y primer componente Button implementados.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los demás componentes, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
+**Estado: Foundations, Button e InputField implementados.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los demás componentes, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
 
 ## Desarrollo
 
@@ -145,6 +145,58 @@ Renderizar dentro de `UIProvider`. Los valores predeterminados son `variant="pri
 
 La apariencia utiliza los tokens existentes, sin component tokens adicionales ni cambios de contratos de Foundations. Personalizar colores/estados, fontFamily, typography.roles.label, fontSize.sm/lg, radius.md, spacing, sizing, borderWidth y motion mediante createTheme. Verificar contraste de los themes personalizados, incluyendo interacciones y superficie anfitriona de outline/ghost.
 
+## InputField
+
+Campo completo con label opcional, input nativo, iconos decorativos, ayuda y error. Exporta `InputField`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant` e `InputFieldType`. Usar dentro de `UIProvider`, como Button.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, InputField, UIProvider } from '@fedesanlabs/ui';
+
+export function Example({ emailError }: { emailError?: string }) {
+  const [name, setName] = useState('');
+  const emailRef = useRef<HTMLInputElement>(null);
+  return (
+    <UIProvider>
+      <form onSubmit={(event) => event.preventDefault()}>
+        <InputField
+          label="Nombre"
+          name="name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
+        <InputField
+          ref={emailRef}
+          label="Correo electrónico"
+          type="email"
+          name="email"
+          autoComplete="email"
+          defaultValue=""
+          helperText="Ingresá un correo de contacto."
+          errorMessage={emailError}
+        />
+        <Button type="submit">Enviar</Button>
+      </form>
+    </UIProvider>
+  );
+}
+```
+
+El ejemplo combina un valor controlado con otro no controlado; la aplicación procesa el formulario y decide cuándo validar. InputField conserva el contrato nativo de onChange y no transforma el texto, ni mantiene una copia de value. Los props de registro de una librería de formularios (`ref`, `name`, `onChange`, `onBlur`) llegan al input sin instalar ni depender de esa librería.
+
+Defaults: `type="text"`, `variant="outline"`, `size="md"`, `fullWidth={true}`; disabled/readOnly/required/error son false. No hay value, textos, etiquetas ni iconos predeterminados. Tipos soportados: text, email, password, number, tel, url y search. Variantes: outline y filled. Tamaños: sm/md/lg, con la misma tipografía, padding vertical y altura mínima de Button; el input crece con la tipografía. No se incluyen controles propios para limpiar contenido o mostrar contraseñas.
+
+- `label` se asocia con id mediante htmlFor. Se conserva el id del consumidor o se genera uno estable con useId. required muestra un asterisco decorativo y mantiene el atributo HTML. Sin label, proporcionar aria-label o aria-labelledby; placeholder no sustituye un nombre accesible.
+- `error`, un errorMessage no vacío o aria-invalid positivo activan el aspecto inválido. Se conservan los tokens grammar/spelling; false no anula un error explícito y se resuelve a true en ese caso. No se generan errores desde required, pattern, min/max u otras restricciones: el navegador conserva su validación nativa y la aplicación decide cuándo mostrar mensajes.
+- errorMessage tiene prioridad sobre helperText. Si sólo existe error, la ayuda permanece. Se combinan aria-describedby externo e interno sin duplicados; sólo se referencian textos internos presentes. Un símbolo decorativo aporta una señal de error adicional al color, incluso sin mensaje.
+- Los mensajes no incluyen role=alert ni aria-live por defecto. Para validación dinámica, elegir en la aplicación un resumen, gestión de foco o una región live apropiada; evitar anunciar cada pulsación o duplicar el mismo error en varias regiones.
+- Disabled domina fondo, texto y borde del control y conserva la semántica de invalidez. Error domina el borde de readOnly. Foco mantiene un contorno independiente sobre error/readOnly y no cambia las dimensiones. ReadOnly conserva foco, selección y FormData y se distingue por fondo y borde discontinuo; no equivale a disabled.
+- startIcon/endIcon son ReactNode decorativos, inertes y excluidos del nombre accesible; no se clonan. Los slots sólo existen si hay contenido. Adornos interactivos requieren una futura API específica.
+- `className`, `style`, eventos, atributos HTML y la ref se aplican al input nativo. fullWidth afecta al campo completo, incluida etiqueta y soporte. El componente permite flex/grid, textos de soporte multilínea y contenedores estrechos. La anchura debe dejar espacio para padding e iconos.
+
+Usa tokens existentes de superficies, texto/placeholder, bordes, error, foco, disabled, tipografía, spacing, sizing, radius y motion. No se añadieron component tokens ni se modificaron Foundations o Button. Los themes personalizados deben validar también el contraste del placeholder y los estados combinados. La apariencia sigue al provider; no consulta las preferencias del sistema por su cuenta.
+
 ## Theming y apariencia
 
 - `ThemeDefinition`: tokens compartidos y variantes `light`/`dark` completas. `createTheme()` devuelve esta definición.
@@ -171,14 +223,16 @@ Los themes personalizados deben verificar nuevamente contraste, estados y foco. 
 
 ## API pública y documentación
 
-Funciones y valores: `Button`, `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
+Funciones y valores: `Button`, `InputField`, `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
 
-Tipos: `ButtonProps`, `ButtonVariant`, `ButtonSize`, `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
+Tipos: `ButtonProps`, `ButtonVariant`, `ButtonSize`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant`, `InputFieldType`, `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
 
 La ampliación de `DefaultTheme` se distribuye y se carga desde la entrada pública. No es necesario configurar el ThemeProvider interno. Las rutas internas están bloqueadas por `exports`.
 
 Storybook contiene Introduction, Colors, Typography, Spacing, Sizing, Border Radius, Border Width, Shadows, Breakpoints, Motion, Z-Index y Theming. Los selectores globales muestran Fedesan UI, Atelier y Editorial, con light/dark/system, sin persistencia. Las muestras y themes ficticios viven sólo en `.storybook/`.
 
 `Components/Button` agrega Autodocs y diez stories: Playground, Variants, Sizes, With Icons, Loading, Disabled, Full Width, Form Actions, Long Content y Accessibility. Playground permite editar las props y registrar onClick; Form Actions y Accessibility incluyen pruebas de interacción. Se reutilizan las toolbars y el provider global.
+
+`Components/InputField` agrega Autodocs y 17 stories: Playground, Variants, Sizes (alineación con Button), Types, With Label, With Helper Text, Required, Error, Disabled, Read Only, With Icons, Controlled, Uncontrolled, Full Width, Form Example, Long Content y Accessibility. El formulario de demostración valida externamente al enviar y no autentica ni envía datos. Controlled, Uncontrolled, Form Example y Accessibility incluyen pruebas de interacción.
 
 Detalles de implementación y limitaciones: [ARCHITECTURE.md](./ARCHITECTURE.md). Reglas para futuras contribuciones: [AGENTS.md](./AGENTS.md).
