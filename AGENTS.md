@@ -4,7 +4,7 @@
 
 - Librería React agnóstica del dominio. No introducir lógica de negocio, APIs, autenticación, router, Redux, RTK Query ni dependencias de aplicaciones consumidoras.
 - Mantener separación de responsabilidades, composición, contratos explícitos, tipado estricto y API pública pequeña. Evitar abstracciones anticipadas y directorios vacíos.
-- El estado actual es Foundations. Implementar componentes sólo cuando la tarea los autorice expresamente.
+- El estado actual incluye Foundations y Button. Implementar componentes adicionales sólo cuando la tarea los autorice expresamente.
 - Conservar los cambios del usuario. No hacer commits, pushes, publicaciones ni despliegues sin autorización explícita.
 
 ## Código y dependencias
@@ -34,6 +34,17 @@
 - No eliminar outlines o comportamientos nativos indiscriminadamente. Los estilos del documento deben poder deshabilitarse.
 - Documentar foundations/componentes en Storybook con tokens reales, ejemplos, estados y ambos modos. Los themes ficticios y componentes de demostración viven exclusivamente en .storybook/.
 - Actualizar README.md y ARCHITECTURE.md cuando cambien contratos, decisiones o limitaciones. Distinguir funcionalidades presentes y futuras.
+
+## Convenciones de componentes
+
+- Button es la referencia inicial: separar contratos públicos (.types.ts), comportamiento (.tsx), estilos (.styles.ts), pruebas (.test.tsx) y exports explícitos. Adaptar la estructura cuando un componente más complejo lo justifique.
+- Las stories permanecen en .storybook/ y reutilizan el decorator y las toolbars globales, sin providers individuales innecesarios. Incluir Playground, casos relevantes, Autodocs y pruebas de interacción cuando ayuden a verificar comportamiento.
+- Conservar atributos HTML nativos mediante los tipos de React, sin redefinirlos innecesariamente. En React 19 usar ref como prop para exponer el elemento adecuado; no sustituir semántica ni teclado nativos por handlers manuales.
+- Consumir props específicas antes de propagar atributos al DOM y usar transient props para estilos internos. No exportar styled components, indicadores internos ni utilidades privadas.
+- Priorizar tokens semánticos y escalas existentes. Introducir component tokens sólo ante una necesidad real de personalización no cubierta, documentando contratos y pruebas; no duplicar todos los tokens de Foundations por componente.
+- Documentar interacción, disabled, loading, foco, movimiento reducido, nombre accesible e iconos decorativos. No duplicar árboles de children para reservar dimensiones ni modificar arbitrariamente iconos del consumidor.
+- Button mantiene button nativo, type="button" por defecto, sin as/asChild. Estas restricciones específicas no se trasladan automáticamente a componentes con otras responsabilidades.
+- Verificar visualmente light/dark, themes alternativos, interacción, texto largo y pantallas pequeñas en navegador cuando esté disponible. No afirmar que jsdom valida contraste o layout real.
 
 ## Pruebas y cierre
 

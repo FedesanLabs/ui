@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "include": [
     "src/index.ts",
+    "src/components",
     "src/foundations",
     "src/theme",
     "src/providers",

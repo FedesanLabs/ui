@@ -11,7 +11,11 @@ export default defineConfig({
       clearPureImport: false,
       beforeWriteFile: (filePath) => {
         const path = filePath.replaceAll('\\', '/');
-        if (path.includes('/utils/') || path.endsWith('/ColorModeContext.d.ts'))
+        if (
+          path.includes('/utils/') ||
+          path.endsWith('/ColorModeContext.d.ts') ||
+          path.endsWith('.styles.d.ts')
+        )
           return false;
       },
     }),

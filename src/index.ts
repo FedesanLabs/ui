@@ -1,5 +1,8 @@
 import './theme/styled';
 
+export { Button } from './components';
+export type { ButtonProps, ButtonSize, ButtonVariant } from './components';
+
 export { UIProvider } from './providers/UIProvider';
 export type { UIProviderProps } from './providers/UIProvider';
 export { useColorMode } from './hooks';

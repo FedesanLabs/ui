@@ -84,6 +84,7 @@ export default definePreview({
             'Z-Index',
             'Theming',
           ],
+          'Components',
         ],
       },
     },

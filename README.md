@@ -2,7 +2,7 @@
 
 Librería React de Fedesan Labs: componentes y comportamientos compartidos, con identidad visual configurable por aplicación. Paquete ESM `@fedesanlabs/ui`, independiente del dominio, backend, router y autenticación.
 
-**Estado: Etapa 1 — Foundations.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los componentes UI, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
+**Estado: Foundations y primer componente Button implementados.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los demás componentes, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
 
 ## Desarrollo
 
@@ -45,7 +45,7 @@ Para probar antes de publicar: ejecutar `npm pack` en este repositorio e instala
 
 ```tsx
 import { createRoot } from 'react-dom/client';
-import { UIProvider, createTheme, useColorMode } from '@fedesanlabs/ui';
+import { Button, UIProvider, createTheme, useColorMode } from '@fedesanlabs/ui';
 
 // Crear fuera del render para mantener una identidad estable.
 const theme = createTheme({
@@ -79,9 +79,13 @@ function Application() {
       <p>
         Apariencia: {mode} / {resolvedMode}
       </p>
-      <button onClick={() => setMode('light')}>Claro</button>
-      <button onClick={() => setMode('dark')}>Oscuro</button>
-      <button onClick={() => setMode('system')}>Sistema</button>
+      <Button onClick={() => setMode('light')}>Claro</Button>
+      <Button variant="secondary" onClick={() => setMode('dark')}>
+        Oscuro
+      </Button>
+      <Button variant="outline" onClick={() => setMode('system')}>
+        Sistema
+      </Button>
     </main>
   );
 }
@@ -98,7 +102,48 @@ createRoot(document.getElementById('root')!).render(
 );
 ```
 
-Los botones nativos del ejemplo pertenecen a la aplicación; la librería todavía no implementa componentes UI. También funciona simplemente `<UIProvider><Application /></UIProvider>`.
+También funciona simplemente `<UIProvider><Application /></UIProvider>` sin un theme personalizado.
+
+## Button
+
+`Button` representa exclusivamente un `<button>` nativo. Su API extiende los atributos HTML y acepta referencias a `HTMLButtonElement` como prop de React 19. No admite `as`, `asChild`, navegación ni comportamiento de enlace.
+
+```tsx
+import { Button } from '@fedesanlabs/ui';
+import type { ButtonProps, ButtonSize, ButtonVariant } from '@fedesanlabs/ui';
+import { useRef } from 'react';
+
+function Actions({ saving }: { saving: boolean }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Button ref={ref} type="submit" loading={saving} loadingText="Guardando…">
+        Guardar cambios
+      </Button>
+      <Button variant="outline" size="sm">
+        Cancelar
+      </Button>
+      <Button variant="danger" disabled={saving}>
+        Eliminar
+      </Button>
+      <Button fullWidth endIcon={<span>→</span>}>
+        Continuar
+      </Button>
+    </>
+  );
+}
+```
+
+Renderizar dentro de `UIProvider`. Los valores predeterminados son `variant="primary"`, `size="md"`, `type="button"`, `loading={false}`, `disabled={false}` y `fullWidth={false}`. `startIcon`, `endIcon` y `loadingText` no tienen valor predeterminado. Variantes: primary, secondary, outline, ghost y danger. Tamaños: sm, md y lg.
+
+- `loading` fuerza disabled nativo y aria-busy, conserva los colores de la variante e impide nuevas activaciones. Sin loadingText conserva children; con loadingText usa ese texto hasta finalizar la carga. La aplicación proporciona todos los textos y comunica los resultados importantes; aria-busy no sustituye una región de estado cuando sea necesaria.
+- El indicador interno es decorativo y reemplaza startIcon; endIcon permanece visible. Respeta movimiento reducido incluso con estilos globales deshabilitados. El padding reserva espacio para que activar loading sin cambiar el texto no modifique las dimensiones. Un loadingText diferente puede cambiar el ancho o la altura.
+- Los iconos se reciben como ReactNode, sin clonar sus elementos ni depender de una librería de iconografía. Son decorativos, inertes y no aportan texto al nombre accesible. No anidar controles interactivos en los iconos ni en children. Sin texto visible, proporcionar aria-label o aria-labelledby.
+- Todos los tamaños tienen una altura mínima equivalente al máximo entre `sizing.control[size]` y `sizing.touchTarget`: por defecto sm/md >= 44 px y lg >= 48 px, con crecimiento natural por texto/padding. También cambian tipografía, padding, iconos y separación. No hay altura fija ni truncamiento del texto. El contenedor debe dejar espacio suficiente para padding e iconos.
+- `fullWidth` ocupa el ancho disponible en flex/grid; sin él, el ancho sigue al contenido. `type="submit"` y `type="reset"` mantienen el comportamiento del formulario; el valor predeterminado button evita envíos accidentales.
+- Primary y secondary utilizan sus acciones semánticas. Outline y ghost utilizan texto/superficies; danger utiliza el par suave `error.text`/`error.background` y refuerza el borde durante hover/active. No se derivan colores destructivos arbitrarios.
+
+La apariencia utiliza los tokens existentes, sin component tokens adicionales ni cambios de contratos de Foundations. Personalizar colores/estados, fontFamily, typography.roles.label, fontSize.sm/lg, radius.md, spacing, sizing, borderWidth y motion mediante createTheme. Verificar contraste de los themes personalizados, incluyendo interacciones y superficie anfitriona de outline/ghost.
 
 ## Theming y apariencia
 
@@ -126,12 +171,14 @@ Los themes personalizados deben verificar nuevamente contraste, estados y foco. 
 
 ## API pública y documentación
 
-Funciones y valores: `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
+Funciones y valores: `Button`, `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
 
-Tipos: `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
+Tipos: `ButtonProps`, `ButtonVariant`, `ButtonSize`, `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
 
 La ampliación de `DefaultTheme` se distribuye y se carga desde la entrada pública. No es necesario configurar el ThemeProvider interno. Las rutas internas están bloqueadas por `exports`.
 
 Storybook contiene Introduction, Colors, Typography, Spacing, Sizing, Border Radius, Border Width, Shadows, Breakpoints, Motion, Z-Index y Theming. Los selectores globales muestran Fedesan UI, Atelier y Editorial, con light/dark/system, sin persistencia. Las muestras y themes ficticios viven sólo en `.storybook/`.
+
+`Components/Button` agrega Autodocs y diez stories: Playground, Variants, Sizes, With Icons, Loading, Disabled, Full Width, Form Actions, Long Content y Accessibility. Playground permite editar las props y registrar onClick; Form Actions y Accessibility incluyen pruebas de interacción. Se reutilizan las toolbars y el provider global.
 
 Detalles de implementación y limitaciones: [ARCHITECTURE.md](./ARCHITECTURE.md). Reglas para futuras contribuciones: [AGENTS.md](./AGENTS.md).

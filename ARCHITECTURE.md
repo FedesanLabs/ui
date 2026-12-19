@@ -10,6 +10,7 @@ src/
     tokens/primitives/    # Valores base y escalas
     tokens/semantic/      # Roles light/dark y elevación
     GlobalStyles.ts      # Documento, foco y movimiento
+  components/Button/     # Contratos, comportamiento, estilos y tests del primer componente
   theme/
     types/               # Contratos explícitos y readonly
     defaults/            # Definición neutral completa
@@ -126,7 +127,25 @@ Las pruebas de createTheme cubren defaults, overrides profundos, separación de 
 
 Antes de cerrar cambios: typecheck, lint, tests, formato, build de librería, build de Storybook e inspección/consumo del paquete. La cobertura es informativa, sin un porcentaje artificial como objetivo. Las pruebas unitarias no sustituyen revisión visual, teclado, lectores de pantalla y navegador real de los componentes futuros. Storybook incluye el addon a11y para esa revisión.
 
-La Etapa 2 puede agregar los primeros componentes utilizando estos contratos: tokens semánticos, composición, API accesible y stories de estados/modos. Evaluar Radix o Lucide sólo cuando un componente concreto lo necesite. No introducir aún políticas de despliegue, pipelines de publicación ni lógica de aplicaciones.
+Button es el primer componente y aplica estos contratos: tokens semánticos, composición, API accesible y stories de estados/modos. Los siguientes componentes deben partir de esta referencia adaptándola a sus necesidades. Evaluar Radix o Lucide sólo cuando un componente concreto lo necesite. No introducir aún políticas de despliegue, pipelines de publicación ni lógica de aplicaciones.
+
+## Referencia de implementación: Button
+
+`src/components/Button/` separa Button.types.ts (contratos), Button.tsx (composición y comportamiento), Button.styles.ts (estilos y mapas visuales), Button.test.tsx (comportamiento observable) e index.ts (exports explícitos). `src/components/index.ts` y `src/index.ts` exponen únicamente Button y ButtonProps/ButtonVariant/ButtonSize. Las stories se mantienen en `.storybook/Button.stories.tsx` por la convención de documentación de este repositorio. Esta organización no impone que componentes más complejos tengan exactamente los mismos archivos.
+
+ButtonProps extiende ComponentPropsWithRef<'button'> para conservar atributos nativos y el mecanismo ref-as-prop de React 19, cuyo rango ya soporta el paquete. La ref llega al HTMLButtonElement sin handles adicionales. El tipo predeterminado es button; submit/reset son explícitos. No hay API polimórfica y se fija el elemento nativo incluso ante una prop as de un consumidor sin tipado. La activación y el teclado pertenecen al navegador: no se duplican sus eventos manualmente.
+
+Los estilos reciben transient props $variant, $size, $fullWidth y $loading. Las props públicas se consumen antes de propagar los atributos HTML. Disabled utiliza el atributo nativo y colores de fondo, texto y borde deshabilitados; loading también deshabilita, establece aria-busy y conserva la variante. El indicador CSS interno usa currentColor y tokens de motion, sin componente Spinner público ni dependencias de iconos. Con movimiento reducido su animación se detiene, aunque globalStyles sea false.
+
+Los iconos son ReactNode decorativos en slots inertes y aria-hidden. No se clonan ni modifican los elementos del consumidor. Loading reemplaza startIcon y conserva endIcon. El texto aparece una sola vez: no se duplican children para medirlos, evitando IDs, estados o efectos duplicados. Un indicador sin startIcon se posiciona en el padding reservado permanentemente; así cambia el estado de carga sin alterar el tamaño si el contenido no cambia. Si loadingText cambia la longitud, el tamaño puede cambiar de forma natural. No se garantiza el anuncio de resultados mediante aria-busy: las aplicaciones deben proporcionar mensajes de estado cuando corresponda.
+
+Tokens utilizados: acciones primary/secondary y sus estados; textPrimary, surfaceMuted, border/borderStrong para outline/ghost; error.text/background/border para danger; disabledBackground, textDisabled y borderDisabled; focusRing; typography.fontFamily/fontSize/roles.label; spacing; sizing.control/icon/touchTarget; radius.md/full; borderWidth.thin/medium y motion.defaultTransition/duration/easing. Danger usa un par semántico suave que ya tiene contraste verificado y refuerza su borde en hover/active con box-shadow inset; no deduce onError o estados de color inexistentes. Hover se limita a dispositivos que lo soportan y botones habilitados. Active y focus-visible tienen reglas propias.
+
+No se añadieron component tokens: los roles semánticos y escalas existentes bastan y no hay una necesidad demostrada de duplicar todos sus valores en components.button. Los tamaños toman el máximo de sizing.control[size] y sizing.touchTarget como altura mínima; con defaults sm/md parten de 44 px y lg de 48 px, y el padding/contenido pueden hacerlos crecer. Espaciado, tipografía e iconos distinguen los tamaños. El ancho máximo sigue al contenedor, el texto puede dividirse y fullWidth funciona en flex/grid. Los contenedores extremadamente estrechos deben dejar espacio físico para padding e iconos; no se reduce el área táctil para forzar su encaje.
+
+Foundations no cambia sus contratos, valores ni resolución de themes. Sólo se amplió tsconfig.build.json para incluir components y se omitieron las declaraciones privadas .styles.d.ts, que no son referenciadas por la API generada. El verificador externo comprueba Button y sus contratos, rechaza props polimórficas/variantes inválidas, renderiza loading en SSR y comprueba su consumo mediante Vite.
+
+Las pruebas unitarias comprueban contenido, atributos, teclado, eventos, formularios, loading, iconos, referencias, ausencia de props internas y aplicación/cambio de tokens en light y dark. No afirman verificar layout o contraste mediante jsdom. Storybook contiene Autodocs y los diez escenarios solicitados; Form Actions y Accessibility tienen funciones play de interacción. El navegador real valida las condiciones visuales y las preferencias de apariencia/movimiento cuando las herramientas del entorno están disponibles. Las limitaciones de SSR y almacenamiento de Foundations siguen vigentes.
 
 ## Resultado de validación de Foundations
 
@@ -147,3 +166,20 @@ Ejecutado el 19 de diciembre de 2026 en Windows, Node 22.18.0, React/React DOM 1
 Además se ejecutó una comprobación puntual con Chrome headless y las herramientas Playwright/axe ya instaladas en el entorno inicial: las 12 stories en light/dark y Theming en las dos identidades alternativas (28 combinaciones) no produjeron errores JavaScript ni infracciones automáticas WCAG A/AA de axe dentro de las muestras. Las 12 páginas se comprobaron a 375 px sin desbordamiento del documento. También se comprobaron el cambio dinámico de system, el cambio solicitado por useColorMode en Storybook, foco visible con Tab y transición reducida con prefers-reduced-motion. Se inspeccionó visualmente una captura de Introduction. Esta comprobación no agrega Playwright a las dependencias del proyecto ni reemplaza una revisión manual completa o con lectores de pantalla.
 
 El único aviso pendiente corresponde al tamaño de chunks de la documentación (incluye renderer y herramientas de accesibilidad); no corresponde al bundle de la librería. La persistencia SSR puede producir el cambio visual inicial descrito arriba. No se realizaron commits, pushes, publicaciones ni despliegues.
+
+## Resultado de validación de Button
+
+Validado el 19 de diciembre de 2026 con las mismas versiones de Foundations, sin agregar dependencias ni modificar sus contratos de tokens o themes.
+
+| Verificación                  | Resultado                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| TypeScript, ESLint y Prettier | Correctos, sin errores ni warnings de lint                                                                               |
+| Suite completa de Vitest      | 76 pruebas en 6 archivos: las 43 de Foundations y 33 de Button                                                           |
+| Build de librería             | Correcto: ESM, declaraciones de Button/contratos y source map                                                            |
+| Build de Storybook            | Correcto: diez stories y Autodocs; persiste el aviso previo de chunks grandes                                            |
+| Inspección del paquete        | 22 archivos, sin stories/tests/demos ni declaraciones de estilos privados                                                |
+| Consumidor externo offline    | Tipos sin skipLibCheck, rechazo de props inválidas, Button en SSR, imports ESM, peers compartidos y build Vite correctos |
+
+En Chrome headless se ejecutaron las diez stories con los tres themes en light y dark: 60 combinaciones sin errores JavaScript ni infracciones automáticas de axe WCAG A/AA dentro de las muestras. Las funciones play de Form Actions y Accessibility se completaron. También se comprobaron feedback hover/active de las cinco variantes en ambos modos, foco visible con Tab, indicador sin animación con movimiento reducido, dimensiones estables al activar loading sin modificar texto/iconos, cambio dinámico de system y carga de Autodocs. Las diez stories se revisaron a 320 y 375 px sin desbordamiento horizontal del documento. Se inspeccionó visualmente una captura de Variants en light. Se reutilizaron las herramientas de navegador instaladas, sin agregarlas al manifiesto ni a la distribución.
+
+Estas comprobaciones no sustituyen una revisión completa con lectores de pantalla ni certifican contraste de themes personalizados o superficies arbitrarias. Un loadingText diferente puede modificar dimensiones. No hay otras limitaciones del entorno pendientes para las validaciones solicitadas. No se realizaron commits, pushes ni publicaciones.
