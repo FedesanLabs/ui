@@ -1,16 +1,21 @@
 import { defineMain } from '@storybook/react-vite/node';
 
 export default defineMain({
-  "stories": [
-    "../src/**/*.mdx",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
-  ],
-  "addons": [
-    "@chromatic-com/storybook",
-    "@storybook/addon-vitest",
-    "@storybook/addon-a11y",
-    "@storybook/addon-docs",
-    "@storybook/addon-onboarding"
-  ],
-  "framework": "@storybook/react-vite"
+  stories: ['./**/*.stories.@(js|jsx|mjs|ts|tsx)'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
+  framework: '@storybook/react-vite',
+  core: { disableTelemetry: true },
+  viteFinal: async (config) => ({
+    ...config,
+    plugins: config.plugins?.filter(
+      (plugin) =>
+        !plugin ||
+        !(
+          typeof plugin === 'object' &&
+          'name' in plugin &&
+          plugin.name === 'unplugin-dts'
+        ),
+    ),
+    build: { ...config.build, lib: undefined },
+  }),
 });

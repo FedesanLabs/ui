@@ -1,0 +1,147 @@
+import type {
+  BorderTokens,
+  BreakpointTokens,
+  MotionTokens,
+  RadiusTokens,
+  SizingTokens,
+  SpacingTokens,
+  ZIndexTokens,
+} from '../../../theme/types';
+
+const palette = {
+  neutral: {
+    0: '#ffffff',
+    50: '#fafafa',
+    100: '#f4f4f5',
+    200: '#e4e4e7',
+    300: '#d4d4d8',
+    400: '#a1a1aa',
+    500: '#71717a',
+    600: '#52525b',
+    700: '#3f3f46',
+    800: '#27272a',
+    900: '#18181b',
+    950: '#09090b',
+  },
+  green: {
+    50: '#f0fdf4',
+    200: '#bbf7d0',
+    300: '#86efac',
+    700: '#15803d',
+    800: '#166534',
+    950: '#052e16',
+  },
+  amber: {
+    50: '#fffbeb',
+    200: '#fde68a',
+    300: '#fcd34d',
+    700: '#b45309',
+    800: '#92400e',
+    950: '#451a03',
+  },
+  red: {
+    50: '#fef2f2',
+    200: '#fecaca',
+    300: '#fca5a5',
+    700: '#b91c1c',
+    800: '#991b1b',
+    950: '#450a0a',
+  },
+  blue: {
+    50: '#eff6ff',
+    200: '#bfdbfe',
+    300: '#93c5fd',
+    700: '#1d4ed8',
+    800: '#1e40af',
+    950: '#172554',
+  },
+};
+
+export const primitiveTokens = {
+  palette,
+  spacing: {
+    0: '0',
+    1: '0.25rem',
+    2: '0.5rem',
+    3: '0.75rem',
+    4: '1rem',
+    5: '1.25rem',
+    6: '1.5rem',
+    8: '2rem',
+    10: '2.5rem',
+    12: '3rem',
+    16: '4rem',
+    20: '5rem',
+    24: '6rem',
+  } satisfies SpacingTokens,
+  typography: {
+    fontFamily:
+      'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    headingFontFamily:
+      'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    monoFontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+    fontSize: {
+      xs: '0.75rem',
+      sm: '0.875rem',
+      md: '1rem',
+      lg: '1.25rem',
+      xl: '1.5rem',
+      '2xl': '2rem',
+      '3xl': '3rem',
+    },
+    fontWeight: { regular: 400, medium: 500, semibold: 600, bold: 700 },
+    lineHeight: { tight: 1.2, normal: 1.5, relaxed: 1.75 },
+    letterSpacing: { tight: '-0.025em', normal: '0', wide: '0.025em' },
+  },
+  sizing: {
+    control: { sm: '2rem', md: '2.5rem', lg: '3rem' },
+    icon: { sm: '1rem', md: '1.25rem', lg: '1.5rem' },
+    touchTarget: '2.75rem',
+  } satisfies SizingTokens,
+  radius: {
+    none: '0',
+    xs: '0.125rem',
+    sm: '0.25rem',
+    md: '0.5rem',
+    lg: '0.75rem',
+    xl: '1rem',
+    full: '9999px',
+  } satisfies RadiusTokens,
+  borderWidth: {
+    none: '0',
+    thin: '1px',
+    medium: '2px',
+    thick: '4px',
+  } satisfies BorderTokens,
+  breakpoints: {
+    mobile: '30rem',
+    tablet: '48rem',
+    notebook: '64rem',
+    wide: '80rem',
+  } satisfies BreakpointTokens,
+  motion: {
+    duration: { instant: '0ms', fast: '100ms', normal: '200ms', slow: '350ms' },
+    easing: {
+      standard: 'cubic-bezier(0.2, 0, 0, 1)',
+      enter: 'cubic-bezier(0, 0, 0, 1)',
+      exit: 'cubic-bezier(0.3, 0, 1, 1)',
+      linear: 'linear',
+    },
+    defaultTransition: {
+      duration: '200ms',
+      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+    },
+  } satisfies MotionTokens,
+  zIndex: {
+    base: 0,
+    sticky: 100,
+    dropdown: 200,
+    overlay: 300,
+    modal: 400,
+    popover: 500,
+    tooltip: 600,
+    toast: 700,
+  } satisfies ZIndexTokens,
+};
+
+export type PrimitiveTokens = typeof primitiveTokens;
