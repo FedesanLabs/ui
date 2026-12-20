@@ -145,6 +145,27 @@ Renderizar dentro de `UIProvider`. Los valores predeterminados son `variant="pri
 
 La apariencia utiliza los tokens existentes, sin component tokens adicionales ni cambios de contratos de Foundations. Personalizar colores/estados, fontFamily, typography.roles.label, fontSize.sm/lg, radius.md, spacing, sizing, borderWidth y motion mediante createTheme. Verificar contraste de los themes personalizados, incluyendo interacciones y superficie anfitriona de outline/ghost.
 
+## Card
+
+`Card` is a presentational, composable container. It defaults to `variant="outline"`, `padding="md"` and `fullWidth`; it does not add a role, focus target, pointer cursor or keyboard behavior. Use native controls inside it for actions.
+
+```tsx
+import { Button, Card } from '@fedesanlabs/ui';
+
+<Card variant="elevated">
+  <Card.Header>
+    <Card.Title as="h2">Account</Card.Title>
+    <Card.Description>Manage your preferences.</Card.Description>
+  </Card.Header>
+  <Card.Content>Custom content</Card.Content>
+  <Card.Footer align="end">
+    <Button>Save</Button>
+  </Card.Footer>
+</Card>;
+```
+
+`Card.Header`, `Card.Title`, `Card.Description`, `Card.Content` and `Card.Footer` are optional and are also exported individually. `Card` controls its outer padding and section gap; the sections do not add a second general padding. Title is an `h3` by default and only accepts `h2`–`h6` or `span` through `as`, so heading hierarchy remains explicit. Variants use `surface`, `surfaceMuted`, `surfaceElevated`, border, radius and shadow tokens already present in the active theme; no Card-specific tokens or dependencies were added.
+
 ## InputField
 
 Campo completo con label opcional, input nativo, iconos decorativos, ayuda y error. Exporta `InputField`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant` e `InputFieldType`. Usar dentro de `UIProvider`, como Button.

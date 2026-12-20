@@ -9,6 +9,26 @@ export type {
   InputFieldVariant,
   InputFieldType,
 } from './components';
+export {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './components';
+export type {
+  CardContentProps,
+  CardDescriptionProps,
+  CardFooterAlign,
+  CardFooterProps,
+  CardHeaderProps,
+  CardPadding,
+  CardProps,
+  CardTitleElement,
+  CardTitleProps,
+  CardVariant,
+} from './components';
 
 export { UIProvider } from './providers/UIProvider';
 export type { UIProviderProps } from './providers/UIProvider';

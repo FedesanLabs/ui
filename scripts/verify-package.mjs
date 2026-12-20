@@ -40,6 +40,8 @@ try {
   assert(paths.includes('dist/components/Button/Button.types.d.ts'));
   assert(paths.includes('dist/components/InputField/InputField.d.ts'));
   assert(paths.includes('dist/components/InputField/InputField.types.d.ts'));
+  assert(paths.includes('dist/components/Card/Card.d.ts'));
+  assert(paths.includes('dist/components/Card/Card.types.d.ts'));
   assert(!paths.some((path) => path.endsWith('InputField.styles.d.ts')));
   assert(!paths.some((path) => path.endsWith('Button.styles.d.ts')));
   assert(
@@ -109,8 +111,8 @@ try {
   write(
     'consumer.tsx',
     `
-import { UIProvider, Button, InputField, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
-import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, ButtonProps, ButtonSize, ButtonVariant, InputFieldProps, InputFieldSize, InputFieldVariant, InputFieldType } from '@fedesanlabs/ui';
+import { UIProvider, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, InputField, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
+import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, ButtonProps, ButtonSize, ButtonVariant, CardProps, CardPadding, CardVariant, CardFooterAlign, InputFieldProps, InputFieldSize, InputFieldVariant, InputFieldType } from '@fedesanlabs/ui';
 import { createRef } from 'react';
 import { styled, useTheme } from 'styled-components';
 const overrides: ThemeOverrides = { radius: { md: '12px' }, light: { colors: { primary: '#123456' } } };
@@ -138,12 +140,20 @@ const invalidFieldSize = <InputField size={20} />;
 const invalidFieldType = <InputField type="checkbox" />;
 // @ts-expect-error The public component is not polymorphic.
 const invalidFieldElement = <InputField as="textarea" />;
+const cardVariant: CardVariant = 'elevated';
+const cardPadding: CardPadding = 'lg';
+const footerAlign: CardFooterAlign = 'end';
+const cardProps: CardProps = { variant: cardVariant, padding: cardPadding, fullWidth: true, ref: createRef<HTMLDivElement>() };
+const card = <Card {...cardProps}><CardHeader><CardTitle as="h2">Title</CardTitle><CardDescription>Description</CardDescription></CardHeader><CardContent>Content</CardContent><CardFooter align={footerAlign}>Actions</CardFooter></Card>;
+const namedSections = <><CardHeader /><CardTitle /><CardDescription /><CardContent /><CardFooter /></>;
+// @ts-expect-error Card title accepts only its documented semantic elements.
+const invalidCardTitle = <CardTitle as="div" />;
 function Example() {
   const appearance: ColorModeContextValue = useColorMode();
   const selected: ColorMode = appearance.mode;
   const resolved: ResolvedColorMode = appearance.resolvedMode;
   const active: Theme = useTheme();
-  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Button {...buttonProps} /><InputField {...fieldProps} /></>;
+  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Button {...buttonProps} /><InputField {...fieldProps} />{card}{namedSections}</>;
 }
 const props: UIProviderProps = { theme, defaultMode: 'system', children: <Example /> };
 export const app = <UIProvider {...props} />;
@@ -158,7 +168,7 @@ import { createRequire } from 'node:module';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { useTheme } from 'styled-components';
-import { UIProvider, Button, InputField, createTheme, useColorMode } from '@fedesanlabs/ui';
+import { UIProvider, Button, Card, createTheme, useColorMode } from '@fedesanlabs/ui';
 const theme = createTheme({ radius: { md: '12px' }, dark: { colors: { primary: '#abcdef' } } });
 function Probe() { const mode = useColorMode(); const active = useTheme(); return createElement('span', null, mode.mode + '/' + mode.resolvedMode + '/' + active.colors.primary + '/' + active.radius.md); }
 const html = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Probe)));
@@ -177,6 +187,9 @@ assert.match(inputHtml, /aria-describedby=/);
 assert.match(inputHtml, /Invalid email/);
 const labelId = inputHtml.match(/<label[^>]*for="([^"]+)"/)[1];
 assert(inputHtml.includes('id="' + labelId + '"'));
+const cardHtml = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Card, { variant: 'elevated' }, 'Content')));
+assert.match(cardHtml, /<div/);
+assert.match(cardHtml, /Content/);
 const consumerRequire = createRequire(import.meta.url);
 const libraryRequire = createRequire(import.meta.resolve('@fedesanlabs/ui'));
 for (const name of ['react', 'react-dom', 'styled-components']) assert.equal(libraryRequire.resolve(name), consumerRequire.resolve(name));

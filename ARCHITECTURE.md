@@ -166,6 +166,16 @@ Validación y anuncios pertenecen a la aplicación. Los mensajes no son regiones
 
 No se extrae aún FormField, Label ni una primitiva pública: con un único campo no hay evidencia suficiente para fijar una abstracción compartida. PasswordField/Textarea/Select podrán reutilizar en el futuro decisiones de asociación, mensajes, tamaños y precedencia; primero se deberá confirmar qué responsabilidades son realmente comunes. Las pruebas incluyen comportamiento nativo, valores, FormData, registro externo, ARIA, tokens, SSR e hidratación; las comprobaciones de layout/contraste corresponden al navegador.
 
+## Contenedores compuestos: Card
+
+`Card` es un contenedor de presentación compuesto, no una abstracción de interacción. Su raíz permanece como `div`: no añade role, tabIndex, cursor, foco ni comportamiento de teclado. Las acciones pertenecen a controles nativos colocados por el consumidor.
+
+`Card.Header`, `Card.Title`, `Card.Description`, `Card.Content` y `Card.Footer` son opcionales, tienen contratos nativos y se exportan también de forma individual. Se adjuntan a `Card` con `Object.assign` solamente para ofrecer una API de composición; no usan Context porque no comparten estado. El título es `h3` de forma predeterminada y restringe `as` a `h2`–`h6` y `span`, manteniendo explícita la jerarquía semántica sin convertir el componente en una API polimórfica general.
+
+La raíz controla el padding y el espacio entre secciones, para que Header, Content y Footer no acumulen padding general. `padding="none"` permite una composición sin espaciado exterior. Footer usa flex con wrap, gap de tokens y una alineación lógica (`start`, `center`, `end` o `between`) para conservar contenido de cualquier tipo en contenedores estrechos. `fullWidth` ocupa el ancho disponible; el modo intrínseco no impone un ancho o altura fija ni recorta desbordamientos.
+
+No se añadieron component tokens ni se modificaron Foundations: outline usa surface y border, filled usa surfaceMuted y elevated usa surfaceElevated con shadow md. Radio, ancho de borde, spacing, tipografía y texto secundario proceden de los tokens resueltos del theme activo, en ambos modos. Las stories de Card documentan las variantes, padding, composición, acciones, formulario, estadísticas, contenido multimedia, anidamiento, grid, ancho, contenido extenso y accesibilidad.
+
 ## Resultado de validación de Foundations
 
 Ejecutado el 19 de diciembre de 2026 en Windows, Node 22.18.0, React/React DOM 19.3.1, styled-components 6.7.0, TypeScript 6.0.3, Vite 8.4.4, Storybook 11.0.7 y Vitest 5.1.2. No se cambiaron estas versiones mayores.
