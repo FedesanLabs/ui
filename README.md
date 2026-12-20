@@ -2,7 +2,7 @@
 
 Librería React de Fedesan Labs: componentes y comportamientos compartidos, con identidad visual configurable por aplicación. Paquete ESM `@fedesanlabs/ui`, independiente del dominio, backend, router y autenticación.
 
-**Estado: Foundations, Button e InputField implementados.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los demás componentes, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
+**Estado: Foundations, Button, InputField, Card y Badge implementados.** Incluye tokens, themes light/dark, `UIProvider`, `useColorMode`, estilos globales opcionales y documentación visual. Los demás componentes, Radix, Lucide, publicación en GitHub Packages y despliegue de Storybook en `ui.fedesan.com` quedan para etapas posteriores. No se publicó este paquete.
 
 ## Desarrollo
 
@@ -166,6 +166,20 @@ import { Button, Card } from '@fedesanlabs/ui';
 
 `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content` and `Card.Footer` are optional and are also exported individually. `Card` controls its outer padding and section gap; the sections do not add a second general padding. Title is an `h3` by default and only accepts `h2`–`h6` or `span` through `as`, so heading hierarchy remains explicit. Variants use `surface`, `surfaceMuted`, `surfaceElevated`, border, radius and shadow tokens already present in the active theme; no Card-specific tokens or dependencies were added.
 
+## Badge
+
+`Badge` es una etiqueta visual compacta sobre un `<span>` nativo. Exporta `Badge`, `BadgeProps`, `BadgeColor`, `BadgeVariant` y `BadgeSize`; sus defaults son `color="neutral"`, `variant="soft"`, `size="md"` y `dot={false}`.
+
+```tsx
+import { Badge } from '@fedesanlabs/ui';
+
+<Badge color="success" dot>Completado</Badge>
+<Badge color="warning" variant="outline">Requiere revisión</Badge>
+<Badge color="info" variant="solid" startIcon={<InfoIcon />}>Novedad</Badge>
+```
+
+Los colores disponibles son `neutral`, `primary`, `secondary`, `success`, `warning`, `error` e `info`; las variantes separan intención de énfasis (`soft`, `solid`, `outline`). No tiene rol, foco, cursor ni comportamiento interactivo. Los iconos y el dot son decorativos, y `startIcon` tiene precedencia visual sobre `dot`; usar el texto para expresar el estado. Usa las superficies, feedback, bordes, tipografía, spacing, radio y `feedback.onMain` del theme activo. `radius.full` define la apariencia pill y puede personalizarse con `createTheme`; no se añadieron component tokens.
+
 ## InputField
 
 Campo completo con label opcional, input nativo, iconos decorativos, ayuda y error. Exporta `InputField`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant` e `InputFieldType`. Usar dentro de `UIProvider`, como Button.
@@ -244,9 +258,9 @@ Los themes personalizados deben verificar nuevamente contraste, estados y foco. 
 
 ## API pública y documentación
 
-Funciones y valores: `Button`, `InputField`, `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
+Funciones y valores: `Button`, `InputField`, `Card`, `Badge`, `UIProvider`, `useColorMode`, `createTheme`, `defaultTheme`, `GlobalStyles`, `primitiveTokens`, `lightTokens`, `darkTokens`.
 
-Tipos: `ButtonProps`, `ButtonVariant`, `ButtonSize`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant`, `InputFieldType`, `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
+Tipos: `ButtonProps`, `ButtonVariant`, `ButtonSize`, `InputFieldProps`, `InputFieldSize`, `InputFieldVariant`, `InputFieldType`, `BadgeProps`, `BadgeColor`, `BadgeVariant`, `BadgeSize`, `Theme`, `ThemeDefinition`, `ThemeOverrides`, `UIProviderProps`, `ColorMode`, `ResolvedColorMode`, `ColorModeContextValue`, `PrimitiveTokens`, `SemanticTokens`, `SharedTokens`, contratos de cada categoría de tokens, `TypographyRole`, `FeedbackTokens` y `DeepPartial`.
 
 La ampliación de `DefaultTheme` se distribuye y se carga desde la entrada pública. No es necesario configurar el ThemeProvider interno. Las rutas internas están bloqueadas por `exports`.
 
@@ -255,5 +269,7 @@ Storybook contiene Introduction, Colors, Typography, Spacing, Sizing, Border Rad
 `Components/Button` agrega Autodocs y diez stories: Playground, Variants, Sizes, With Icons, Loading, Disabled, Full Width, Form Actions, Long Content y Accessibility. Playground permite editar las props y registrar onClick; Form Actions y Accessibility incluyen pruebas de interacción. Se reutilizan las toolbars y el provider global.
 
 `Components/InputField` agrega Autodocs y 17 stories: Playground, Variants, Sizes (alineación con Button), Types, With Label, With Helper Text, Required, Error, Disabled, Read Only, With Icons, Controlled, Uncontrolled, Full Width, Form Example, Long Content y Accessibility. El formulario de demostración valida externamente al enviar y no autentica ni envía datos. Controlled, Uncontrolled, Form Example y Accessibility incluyen pruebas de interacción.
+
+`Components/Badge` agrega Autodocs y stories para Playground, colores, variantes, matriz de 21 combinaciones, tamaños, iconos, dot, Card, contenido inline y largo, y accesibilidad. Cambiar Theme y Appearance desde la toolbar permite revisar sus tokens en light, dark y system.
 
 Detalles de implementación y limitaciones: [ARCHITECTURE.md](./ARCHITECTURE.md). Reglas para futuras contribuciones: [AGENTS.md](./AGENTS.md).

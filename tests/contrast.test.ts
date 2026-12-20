@@ -59,6 +59,10 @@ describe.each(['light', 'dark'] as const)(
           contrast(c[key].border, c[key].background),
           key,
         ).toBeGreaterThanOrEqual(3);
+        expect(
+          contrast(c[key].onMain, c[key].main),
+          `${key} solid`,
+        ).toBeGreaterThanOrEqual(4.5);
       }
     });
     it.each(surfaces)('focus and control borders >= 3:1 on %s', (surface) => {

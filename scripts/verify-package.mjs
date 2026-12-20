@@ -42,6 +42,8 @@ try {
   assert(paths.includes('dist/components/InputField/InputField.types.d.ts'));
   assert(paths.includes('dist/components/Card/Card.d.ts'));
   assert(paths.includes('dist/components/Card/Card.types.d.ts'));
+  assert(paths.includes('dist/components/Badge/Badge.d.ts'));
+  assert(paths.includes('dist/components/Badge/Badge.types.d.ts'));
   assert(!paths.some((path) => path.endsWith('InputField.styles.d.ts')));
   assert(!paths.some((path) => path.endsWith('Button.styles.d.ts')));
   assert(
@@ -111,8 +113,8 @@ try {
   write(
     'consumer.tsx',
     `
-import { UIProvider, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, InputField, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
-import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, ButtonProps, ButtonSize, ButtonVariant, CardProps, CardPadding, CardVariant, CardFooterAlign, InputFieldProps, InputFieldSize, InputFieldVariant, InputFieldType } from '@fedesanlabs/ui';
+import { UIProvider, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, InputField, createTheme, useColorMode, defaultTheme, primitiveTokens } from '@fedesanlabs/ui';
+import type { Theme, ThemeDefinition, ThemeOverrides, ColorMode, ResolvedColorMode, UIProviderProps, ColorModeContextValue, BadgeProps, BadgeColor, BadgeSize, BadgeVariant, ButtonProps, ButtonSize, ButtonVariant, CardProps, CardPadding, CardVariant, CardFooterAlign, InputFieldProps, InputFieldSize, InputFieldVariant, InputFieldType } from '@fedesanlabs/ui';
 import { createRef } from 'react';
 import { styled, useTheme } from 'styled-components';
 const overrides: ThemeOverrides = { radius: { md: '12px' }, light: { colors: { primary: '#123456' } } };
@@ -140,6 +142,12 @@ const invalidFieldSize = <InputField size={20} />;
 const invalidFieldType = <InputField type="checkbox" />;
 // @ts-expect-error The public component is not polymorphic.
 const invalidFieldElement = <InputField as="textarea" />;
+const badgeColor: BadgeColor = 'success';
+const badgeSize: BadgeSize = 'sm';
+const badgeVariant: BadgeVariant = 'solid';
+const badgeProps: BadgeProps = { color: badgeColor, size: badgeSize, variant: badgeVariant, ref: createRef<HTMLSpanElement>(), children: 'Ready', dot: true };
+// @ts-expect-error Badge does not accept arbitrary visual intents.
+const invalidBadgeColor = <Badge color="pending" />;
 const cardVariant: CardVariant = 'elevated';
 const cardPadding: CardPadding = 'lg';
 const footerAlign: CardFooterAlign = 'end';
@@ -153,7 +161,7 @@ function Example() {
   const selected: ColorMode = appearance.mode;
   const resolved: ResolvedColorMode = appearance.resolvedMode;
   const active: Theme = useTheme();
-  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Button {...buttonProps} /><InputField {...fieldProps} />{card}{namedSections}</>;
+  return <><Label>{selected}/{resolved}/{active.colors.primary}/{primitiveTokens.spacing[4]}</Label><Badge {...badgeProps} /><Button {...buttonProps} /><InputField {...fieldProps} />{card}{namedSections}</>;
 }
 const props: UIProviderProps = { theme, defaultMode: 'system', children: <Example /> };
 export const app = <UIProvider {...props} />;
@@ -168,7 +176,7 @@ import { createRequire } from 'node:module';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { useTheme } from 'styled-components';
-import { UIProvider, Button, Card, createTheme, useColorMode } from '@fedesanlabs/ui';
+import { UIProvider, Badge, Button, Card, createTheme, useColorMode } from '@fedesanlabs/ui';
 const theme = createTheme({ radius: { md: '12px' }, dark: { colors: { primary: '#abcdef' } } });
 function Probe() { const mode = useColorMode(); const active = useTheme(); return createElement('span', null, mode.mode + '/' + mode.resolvedMode + '/' + active.colors.primary + '/' + active.radius.md); }
 const html = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Probe)));
@@ -190,6 +198,9 @@ assert(inputHtml.includes('id="' + labelId + '"'));
 const cardHtml = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Card, { variant: 'elevated' }, 'Content')));
 assert.match(cardHtml, /<div/);
 assert.match(cardHtml, /Content/);
+const badgeHtml = renderToString(createElement(UIProvider, { theme, mode: 'dark', globalStyles: false }, createElement(Badge, { color: 'success', dot: true }, 'Ready')));
+assert.match(badgeHtml, /<span/);
+assert.match(badgeHtml, /Ready/);
 const consumerRequire = createRequire(import.meta.url);
 const libraryRequire = createRequire(import.meta.resolve('@fedesanlabs/ui'));
 for (const name of ['react', 'react-dom', 'styled-components']) assert.equal(libraryRequire.resolve(name), consumerRequire.resolve(name));

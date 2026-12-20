@@ -3,6 +3,8 @@ export type ResolvedColorMode = 'light' | 'dark';
 
 export interface FeedbackTokens {
   readonly main: string;
+  /** Content color with AA contrast on main. */
+  readonly onMain: string;
   readonly text: string;
   readonly background: string;
   readonly border: string;

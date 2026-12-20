@@ -12,6 +12,7 @@ src/
     GlobalStyles.ts      # Documento, foco y movimiento
   components/Button/     # Contratos, comportamiento, estilos y tests del primer componente
   components/InputField/ # Campo nativo, contratos, estilos y pruebas
+  components/Badge/      # Etiqueta visual no interactiva
   theme/
     types/               # Contratos explícitos y readonly
     defaults/            # Definición neutral completa
@@ -129,6 +130,12 @@ Las pruebas de createTheme cubren defaults, overrides profundos, separación de 
 Antes de cerrar cambios: typecheck, lint, tests, formato, build de librería, build de Storybook e inspección/consumo del paquete. La cobertura es informativa, sin un porcentaje artificial como objetivo. Las pruebas unitarias no sustituyen revisión visual, teclado, lectores de pantalla y navegador real de los componentes futuros. Storybook incluye el addon a11y para esa revisión.
 
 Button es el primer componente y aplica estos contratos: tokens semánticos, composición, API accesible y stories de estados/modos. Los siguientes componentes deben partir de esta referencia adaptándola a sus necesidades. Evaluar Radix o Lucide sólo cuando un componente concreto lo necesite. No introducir aún políticas de despliegue, pipelines de publicación ni lógica de aplicaciones.
+
+## Etiquetas visuales: Badge
+
+`Badge` separa contratos, composición, estilos y pruebas, y se documenta en `.storybook/Badge.stories.tsx`. Su raíz es un `span` con ref-as-prop de React 19; conserva atributos nativos, pero no agrega roles ARIA, foco, cursor, live regions ni interacción. `color` expresa la intención (`neutral`, acciones primarias/secundarias o feedback) y `variant` el énfasis (`soft`, `solid`, `outline`), sin estados de negocio. Los slots de icono y dot son decorativos e inertes; startIcon sustituye visualmente al dot para no duplicar señales.
+
+No se añadió una sección de component tokens: radius.full, borderWidth, spacing y roles tipográficos ya cubren su composición. La variante solid necesita un color de contenido contrastable sobre la superficie `main`; por eso `FeedbackTokens` incorpora `onMain`, definido en cada modo y validado a AA junto con los pares existentes. Los themes personalizados que alteren `main` deben actualizar también `onMain` y verificar su contraste.
 
 ## Referencia de implementación: Button
 

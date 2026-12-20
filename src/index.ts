@@ -9,6 +9,13 @@ export type {
   InputFieldVariant,
   InputFieldType,
 } from './components';
+export { Badge } from './components';
+export type {
+  BadgeColor,
+  BadgeProps,
+  BadgeSize,
+  BadgeVariant,
+} from './components';
 export {
   Card,
   CardContent,
